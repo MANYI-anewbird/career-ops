@@ -30,6 +30,7 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
+import { join as pathJoin } from 'path';
 import { load as loadYaml, dump as dumpYaml } from 'js-yaml';
 
 // ── Constants ────────────────────────────────────────────────────────
@@ -106,6 +107,7 @@ async function notionFetch(path, opts = {}, cfg = null) {
       'Content-Type':   'application/json',
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
+    signal: AbortSignal.timeout(30000),
   });
   if (!res.ok) {
     const text = await res.text();
@@ -128,7 +130,7 @@ const STATUS_COLORS = {
 
 function parseApplicationsTable(md) {
   const lines = md.split('\n');
-  const tableStart = lines.findIndex(l => l.includes('| # |') || l.includes('| # |'));
+  const tableStart = lines.findIndex(l => l.includes('| # |'));
   if (tableStart === -1) return [];
 
   const rows = [];
@@ -274,14 +276,14 @@ async function fetchExistingPrepTitles(parentPageId) {
 
 async function uploadInterviewPrep(parentPageId) {
   if (!existsSync(INTERVIEW_PREP)) return 0;
-  const files = readdirSync(INTERVIEW_PREP).filter(f => f.endsWith('.md') && !f.startsWith('archieved'));
+  const files = readdirSync(INTERVIEW_PREP).filter(f => f.endsWith('.md') && !f.startsWith('archived'));
   if (!files.length) return 0;
 
   const existingTitles = DRY_RUN ? new Set() : await fetchExistingPrepTitles(parentPageId);
   let count = 0;
 
   for (const file of files) {
-    const md = readFileSync(`${INTERVIEW_PREP}/${file}`, 'utf8');
+    const md = readFileSync(pathJoin(INTERVIEW_PREP, file), 'utf8');
     const firstLine = md.split('\n').find(l => l.trim()) || file;
     const title = firstLine.replace(/^#+\s*/, '').trim().slice(0, 100);
     const blocks = parseMarkdownToBlocks(md);

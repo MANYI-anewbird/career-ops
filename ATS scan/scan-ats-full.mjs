@@ -35,7 +35,7 @@ const WD_LIST_URL   = 'https://raw.githubusercontent.com/Feashliaa/job-board-agg
 const CACHE_DIR     = path.join(__dirname, 'cache');
 const PIPELINE_FILE = path.join(ROOT, 'data', 'pipeline.md');
 const HISTORY_FILE  = path.join(ROOT, 'data', 'scan-history.tsv');
-const OBSIDIAN_SCAN_DIR = 'D:\\My knowledge\\AI_Workflow\\ATS Scan URL';
+const OBSIDIAN_SCAN_DIR = process.env.OBSIDIAN_SCAN_DIR || 'D:\\My knowledge\\AI_Workflow\\ATS Scan URL';
 
 // === TITLE KEYWORDS ===
 // Matches any job title containing one of these (case-insensitive)
@@ -68,7 +68,7 @@ const CANADA_RE = [
   /\bcanada\b/i,
   /\bontario\b/i, /\bbritish columbia\b/i, /\balberta\b/i,
   /\bquebec\b/i,  /\bmanitoba\b/i, /\bsaskatchewan\b/i,
-  /\btoronto\b/i, /\bvancouver\b/i, /\bcalgary\b/i, /\bottomawa\b/i,
+  /\btoronto\b/i, /\bvancouver\b/i, /\bcalgary\b/i, /\bottawa\b/i,
   /\bedmonton\b/i, /\bmontreal\b/i, /\bwinnipeg\b/i,
   /\bkitchener\b/i, /\bwaterloo\b/i, /\bmississauga\b/i,
   /\bmarkham\b/i, /\bbrampton\b/i, /\bhamilton\b/i, /\blondon, on\b/i,
@@ -91,7 +91,7 @@ const EXCLUDE_RE = [
 
 function isCanadaOrRemote(loc, country, workplaceType) {
   const s = (loc + ' ' + (country || '') + ' ' + (workplaceType || '')).trim();
-  if (!s) return false;
+  if (!s) return true; // no location data — include and let title/date filters decide
   if (EXCLUDE_RE.some(r => r.test(s))) return false;
   if (CANADA_RE.some(r => r.test(s))) return true;
   if (REMOTE_RE.some(r => r.test(s))) return true;
@@ -330,8 +330,9 @@ async function main() {
     const today = new Date().toISOString().slice(0, 10);
     const pipelineLines = verified.map(j => `- ${j.url} <!-- [ATS] ${j.title} @ ${j.company} | ${j.location} | ${j.date} -->`).join('\n');
     fs.appendFileSync(PIPELINE_FILE, '\n' + pipelineLines + '\n');
+    fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
     const historyLines = verified.map(j => `${j.url}\t${today}\tats-full\t${j.title}\t${j.company}`).join('\n');
-    fs.appendFileSync(HISTORY_FILE, '\n' + historyLines);
+    fs.appendFileSync(HISTORY_FILE, '\n' + historyLines + '\n');
     console.log(`\n📝 Appended ${verified.length} URLs to pipeline.md`);
 
     // Write dated MD to Obsidian vault

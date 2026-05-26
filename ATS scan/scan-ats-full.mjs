@@ -208,19 +208,25 @@ async function scanWorkday(entry, found, history) {
   if (parts.length < 3) return;
   const [company, instance, careerId] = parts;
   const apiUrl = `https://${company}.${instance}.myworkdayjobs.com/wday/cxs/${company}/${careerId}/jobs`;
-  const data = await httpPost(apiUrl, JSON.stringify({ limit: 20, offset: 0 }));
-  if (!data?.jobPostings?.length) return;
-  for (const job of data.jobPostings) {
-    const posted = parseWorkdayPostedOn(job.postedOn);
-    if (posted < cutoff) continue;
-    if (!matchesTitle(job.title)) continue;
-    const loc = job.locationsText || '';
-    if (!isCanadaOrRemote(loc, '', '')) continue;
-    const url = `https://${company}.${instance}.myworkdayjobs.com${job.externalPath}`;
-    if (!url || history.has(url)) continue;
-    history.add(url);
-    const date = new Date(posted).toISOString().slice(0, 10);
-    found.push({ url, title: job.title, company, location: loc, date, ats: 'workday' });
+  const limit = 20;
+  let offset = 0;
+  while (true) {
+    const data = await httpPost(apiUrl, JSON.stringify({ limit, offset }));
+    if (!data?.jobPostings?.length) break;
+    for (const job of data.jobPostings) {
+      const posted = parseWorkdayPostedOn(job.postedOn);
+      if (posted < cutoff) continue;
+      if (!matchesTitle(job.title)) continue;
+      const loc = job.locationsText || '';
+      if (!isCanadaOrRemote(loc, '', '')) continue;
+      const url = `https://${company}.${instance}.myworkdayjobs.com${job.externalPath}`;
+      if (!url || history.has(url)) continue;
+      history.add(url);
+      const date = new Date(posted).toISOString().slice(0, 10);
+      found.push({ url, title: job.title, company, location: loc, date, ats: 'workday' });
+    }
+    if (data.jobPostings.length < limit) break;
+    offset += limit;
   }
 }
 
@@ -328,9 +334,10 @@ async function main() {
 
   if (!dryRun) {
     const today = new Date().toISOString().slice(0, 10);
+    fs.mkdirSync(path.dirname(PIPELINE_FILE), { recursive: true });
+    fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
     const pipelineLines = verified.map(j => `- ${j.url} <!-- [ATS] ${j.title} @ ${j.company} | ${j.location} | ${j.date} -->`).join('\n');
     fs.appendFileSync(PIPELINE_FILE, '\n' + pipelineLines + '\n');
-    fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
     const historyLines = verified.map(j => `${j.url}\t${today}\tats-full\t${j.title}\t${j.company}`).join('\n');
     fs.appendFileSync(HISTORY_FILE, '\n' + historyLines + '\n');
     console.log(`\n📝 Appended ${verified.length} URLs to pipeline.md`);

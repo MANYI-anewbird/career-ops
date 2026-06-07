@@ -66,6 +66,7 @@ career-opsはエージェンティックです: Claude CodeがPlaywrightで求�
 | **面接ストーリーバンク** | 評価を重ねるごとにSTAR+Reflectionストーリーを蓄積 -- あらゆる行動面接質問に答える5〜10のマスターストーリー                       |
 | **交渉スクリプト**       | 給与交渉のフレームワーク、地域ディスカウント反論、競合オファーの活用                                                             |
 | **ATS向けPDF生成**       | Space Grotesk + DM Sansデザインのキーワード注入型CV                                                                              |
+| **カバーレター生成** | 企業調査、キーワードミラーリング、4つのインタラクティブなプロンプト（理由・課題・アプローチ・トーン）、チャット内承認、A4 PDF生成。評価ごとに自動ドラフト。`/career-ops cover`で完成・生成 |
 | **ポータルスキャナー**   | 45社以上事前設定済み（Anthropic、OpenAI、ElevenLabs、Retool、n8n...) + Ashby、Greenhouse、Lever、Wellfound横断のカスタムクエリ   |
 | **バッチ処理**           | `claude -p`ワーカーによる並列評価                                                                                                |
 | **ダッシュボードTUI**    | パイプラインを閲覧・フィルター・ソートするターミナルUI                                                                           |
@@ -116,6 +117,7 @@ career-opsは複数のモードを持つ単一のスラッシュコマンドで�
 /career-ops {求人票を貼る}  → 完全自動パイプライン（評価 + PDF + トラッカー）
 /career-ops scan           → ポータルをスキャンして新しい求人を探す
 /career-ops pdf            → ATS最適化CVを生成
+/career-ops cover      → カバーレター生成（JDを貼るか /career-ops cover {slug}）
 /career-ops batch          → 複数オファーをバッチ評価
 /career-ops tracker        → 応募ステータスを表示
 /career-ops apply          → AIで応募フォームを入力
@@ -186,10 +188,11 @@ career-ops/
 ├── article-digest.md            # あなたの実績の裏付け（任意）
 ├── config/
 │   └── profile.example.yml      # プロフィールのテンプレート
-├── modes/                       # 14個のスキルモード
+├── modes/                       # 15個のスキルモード
 │   ├── _shared.md               # 共有コンテキスト（ここをカスタマイズ）
 │   ├── oferta.md                # 単一オファー評価
 │   ├── pdf.md                   # PDF生成
+│   ├── cover.md                 # カバーレター生成
 │   ├── scan.md                  # ポータルスキャナー
 │   ├── batch.md                 # バッチ処理
 │   └── ...
@@ -219,6 +222,7 @@ career-ops/
 
 - **エージェント**: Claude Code（カスタムスキルとモード付き）
 - **PDF**: Playwright/Puppeteer + HTMLテンプレート
+- **カバーレター**: Python + ReportLab（A4 PDF、システムフォント、外部依存なし）
 - **スキャナー**: Playwright + Greenhouse API + WebSearch
 - **ダッシュボード**: Go + Bubble Tea + Lipgloss（Catppuccin Mochaテーマ）
 - **データ**: Markdownテーブル + YAML設定 + TSVバッチファイル

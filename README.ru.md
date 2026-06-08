@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/25195" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25195" alt="santifer%2Fcareer-ops | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/25195" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/25195" alt="santifer%2Fcareer-ops | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 </p>
 
 <p align="center"><sub>УПОМИНАНИЯ В СМИ</sub></p>
@@ -72,6 +72,7 @@ Career-Ops превращает любой AI-CLI в полноценный ко
 | **Банк историй для интервью** | Накапливает STAR+Reflection истории — 5–10 мастер-историй, которые закрывают любой поведенческий вопрос                                                   |
 | **Скрипты переговоров**       | Фреймворки зарплатных переговоров, отстаивание рыночной ставки, использование конкурирующих офферов                                                       |
 | **ATS PDF-генерация**         | Резюме с инъекцией ключевых слов, дизайн Space Grotesk + DM Sans                                                                                          |
+| **Генератор сопроводительных писем** | Персонализированные письма с исследованием компании, зеркалированием ключевых слов, четырьмя интерактивными подсказками (почему/проблемы/подход/тон), подтверждением черновика в чате и PDF A4. Автоматический черновик при каждой оценке; завершение и генерация через `/career-ops cover` |
 | **Сканер порталов**           | 45+ предустановленных компаний (международный рынок) + российские площадки (hh.ru, Хабр Карьера, trudvsem.ru и др.) — добавляются вручную в `portals.yml` |
 | **Пакетная обработка**        | Параллельная оценка через `claude -p` воркеры                                                                                                             |
 | **Dashboard TUI**             | Терминальный UI для просмотра, фильтрации и сортировки пайплайна                                                                                          |
@@ -118,6 +119,7 @@ Career-ops — одна slash-команда с множеством режим�
 /career-ops {вставь описание JD}  → Полный авто-пайплайн (оценка + PDF + трекер)
 /career-ops scan                  → Сканирование порталов
 /career-ops pdf                   → Генерация ATS-резюме
+/career-ops cover                 → Генератор сопроводительных писем (вставьте JD или /career-ops cover {slug})
 /career-ops batch                 → Пакетная оценка вакансий
 /career-ops tracker               → Статус откликов
 /career-ops apply                 → Заполнение форм отклика с ИИ
@@ -209,10 +211,11 @@ career-ops/
 ├── cv.md                        # Ваше CV (создайте)
 ├── config/
 │   └── profile.example.yml      # Шаблон профиля
-├── modes/                       # 14 режимов навыков
+├── modes/                       # 15 режимов навыков
 │   ├── _shared.md               # Общий контекст
 │   ├── oferta.md                # Оценка вакансии
 │   ├── pdf.md                   # Генерация PDF
+│   ├── cover.md                 # Генерация сопроводительных писем
 │   ├── scan.md                  # Сканер порталов
 │   ├── batch.md                 # Пакетная обработка
 │   ├── ru/                      # 🇷🇺 Русские режимы (6 файлов)
@@ -235,6 +238,7 @@ career-ops/
 
 - **Агент**: Claude Code с кастомными навыками и режимами
 - **PDF**: Playwright + HTML-шаблон
+- **Сопроводительные письма**: Python + ReportLab (PDF A4, системные шрифты, без внешних зависимостей)
 - **Сканер**: Playwright + Greenhouse API + WebSearch
 - **Dashboard**: Go + Bubble Tea + Lipgloss (тема Catppuccin Mocha)
 - **Данные**: Markdown-таблицы + YAML-конфиг + TSV-файлы батчей

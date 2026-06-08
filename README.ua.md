@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/25195" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25195" alt="santifer%2Fcareer-ops | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/25195" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/25195" alt="santifer%2Fcareer-ops | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 </p>
 
 <p align="center"><sub>Згадані у</sub></p>
@@ -78,6 +78,7 @@ Career-ops працює агентно: Claude Code переходить на к
 | **Банк історій для інтерв'ю** | Накопичує STAR+Reflection історії з оцінок — 5-10 майстер-історій, що відповідають на будь-яке поведінкове питання                               |
 | **Скрипти переговорів**       | Фреймворки переговорів про зарплату, протидія географічним знижкам, використання конкуруючих пропозицій                                          |
 | **Генерація ATS PDF**         | Резюме з впровадженими ключовими словами, дизайн Space Grotesk + DM Sans                                                                         |
+| **Генератор супровідних листів** | Персоналізовані листи з дослідженням компанії, дзеркалюванням ключових слів, чотирма інтерактивними підказками (чому/проблеми/підхід/тон), підтвердженням чернетки в чаті та PDF A4. Автоматична чернетка при кожній оцінці; завершення та генерація через `/career-ops cover` |
 | **Сканер порталів**           | 45+ попередньо налаштованих компаній (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + кастомні запити через Ashby, Greenhouse, Lever, Wellfound |
 | **Пакетна обробка**           | Паралельна оцінка з `claude -p` воркерами                                                                                                        |
 | **Дашборд TUI**               | Термінальний інтерфейс для перегляду, фільтрації та сортування вашого конвеєра                                                                   |
@@ -128,6 +129,7 @@ Career-ops — це одна слеш-команда з кількома реж�
 /career-ops {вставити JD}  → Повний авто-конвеєр (оцінка + PDF + трекер)
 /career-ops scan           → Сканувати портали на нові вакансії
 /career-ops pdf            → Згенерувати ATS-оптимізоване резюме
+/career-ops cover      → Генератор супровідних листів (вставте JD або /career-ops cover {slug})
 /career-ops batch          → Пакетна оцінка кількох вакансій
 /career-ops tracker        → Переглянути статус заявок
 /career-ops apply          → Заповнити форми заявок з AI
@@ -198,10 +200,11 @@ career-ops/
 ├── article-digest.md            # Ваші досягнення (необов'язково)
 ├── config/
 │   └── profile.example.yml      # Шаблон для вашого профілю
-├── modes/                       # 14 режимів навичок
+├── modes/                       # 15 режимів навичок
 │   ├── _shared.md               # Спільний контекст (налаштуйте)
 │   ├── oferta.md                # Одиночна оцінка
 │   ├── pdf.md                   # Генерація PDF
+│   ├── cover.md                 # Генерація супровідних листів
 │   ├── scan.md                  # Сканер порталів
 │   ├── batch.md                 # Пакетна обробка
 │   └── ...
@@ -231,6 +234,7 @@ career-ops/
 
 - **Агент**: Claude Code з кастомними навичками та режимами
 - **PDF**: Playwright/Puppeteer + HTML-шаблон
+- **Супровідні листи**: Python + ReportLab (PDF A4, системні шрифти, без зовнішніх залежностей)
 - **Сканер**: Playwright + Greenhouse API + WebSearch
 - **Дашборд**: Go + Bubble Tea + Lipgloss (тема Catppuccin Mocha)
 - **Дані**: Markdown-таблиці + YAML-конфігурація + TSV-пакетні файли

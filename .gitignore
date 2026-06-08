@@ -3,6 +3,8 @@ cv.md
 data/applications.md
 data/pipeline.md
 data/scan-history.tsv
+data/eval-sequence.json
+data/.locks/
 data/parser-output/**/*.json
 !data/parser-output/.gitkeep
 !data/parser-output/**/.gitkeep
@@ -10,6 +12,7 @@ reports/*.md
 !reports/.gitkeep
 output/*
 !output/.gitkeep
+batch/results/
 batch/logs/*
 !batch/logs/.gitkeep
 batch/batch-state.tsv

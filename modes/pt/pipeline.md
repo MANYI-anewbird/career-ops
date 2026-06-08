@@ -6,7 +6,7 @@ Processa URLs de vagas acumuladas em `data/pipeline.md`. O candidato adiciona UR
 
 1. **Ler** `data/pipeline.md` → buscar itens `- [ ]` na seção "Pendentes"
 2. **Para cada URL pendente**:
-   a. Calcular próximo `REPORT_NUM` sequencial (ler `reports/`, pegar o número mais alto + 1)
+   a. Reservar o próximo `REPORT_NUM` com `node reserve-eval-id.mjs --owner pipeline`. Nunca calcular `max + 1` manualmente.
    b. **Extrair JD** usando Playwright (browser_navigate + browser_snapshot) → WebFetch → WebSearch
    c. Se a URL não for acessível → marcar como `- [!]` com nota e continuar
    d. **Executar auto-pipeline completa**: Avaliação A-F → Report .md → PDF (se score >= 3.0) → Tracker
@@ -50,9 +50,9 @@ Processa URLs de vagas acumuladas em `data/pipeline.md`. O candidato adiciona UR
 
 ## Numeração automática
 
-1. Listar todos os arquivos em `reports/`
-2. Extrair o número do prefixo (ex: `142-medispend...` → 142)
-3. Novo número = máximo encontrado + 1
+1. Executar `node reserve-eval-id.mjs --owner pipeline` antes de cada avaliação
+2. Reutilizar o `report_num` retornado para report, PDF, TSV e marcação no pipeline
+3. Nunca calcular `max + 1` manualmente
 
 ## Sincronização de fontes
 

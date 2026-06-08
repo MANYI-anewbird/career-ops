@@ -41,7 +41,7 @@ batch/
 4. **For each pending URL**:
    a. Chrome: click on the job → read JD text from the DOM
    b. Save JD to `/tmp/batch-jd-{id}.txt`
-   c. Calculate next sequential REPORT_NUM
+   c. Reserve `REPORT_NUM` with `node reserve-eval-id.mjs --owner batch-conductor`. Never calculate `max + 1` manually.
    d. Execute via Bash:
 
       ```bash
@@ -90,7 +90,7 @@ Each worker receives `batch-prompt.md` as a system prompt. It is self-contained.
 The worker produces:
 1. `.md` report in `reports/`
 2. PDF in `output/`
-3. Tracker line in `batch/tracker-additions/{id}.tsv`
+3. Tracker line in `batch/tracker-additions/{report_num}-{company-slug}.tsv`
 4. Result JSON via stdout
 
 ## Error handling

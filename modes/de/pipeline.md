@@ -6,7 +6,7 @@ Verarbeitet URLs von Stellenanzeigen, die in `data/pipeline.md` gesammelt wurden
 
 1. **Lesen** von `data/pipeline.md` → alle Items mit `- [ ]` im Abschnitt "Pendientes" / "Pending" / "Offen" finden
 2. **Für jede offene URL**:
-   a. Nächste fortlaufende `REPORT_NUM` berechnen (in `reports/` lesen, höchste Nummer + 1)
+   a. Nächste fortlaufende `REPORT_NUM` mit `node reserve-eval-id.mjs --owner pipeline` reservieren. Niemals `max + 1` manuell berechnen.
    b. **Stellenanzeige extrahieren** mit Playwright (`browser_navigate` + `browser_snapshot`) → WebFetch → WebSearch
    c. Wenn die URL nicht erreichbar ist → als `- [!]` mit Notiz markieren und weitermachen
    d. **Vollständige Auto-Pipeline ausführen**: A-F-Bewertung → Report .md → PDF (wenn Score >= 3.0) → Tracker
@@ -48,9 +48,9 @@ Verarbeitet URLs von Stellenanzeigen, die in `data/pipeline.md` gesammelt wurden
 
 ## Automatische Nummerierung
 
-1. Alle Dateien in `reports/` listen
-2. Aus dem Präfix die Nummer extrahieren (z. B. `142-medispend...` → 142)
-3. Neue Nummer = höchste gefundene + 1
+1. Vor jeder Auswertung `node reserve-eval-id.mjs --owner pipeline` ausführen
+2. Die zurückgegebene `report_num` für Report, PDF, TSV und Pipeline-Markierung wiederverwenden
+3. Niemals `max + 1` manuell berechnen
 
 ## Synchronisierung der Quellen
 

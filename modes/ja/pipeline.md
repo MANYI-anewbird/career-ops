@@ -6,7 +6,7 @@
 
 1. **読み取り** `data/pipeline.md` → 「未処理」セクションの `- [ ]` アイテムを検索
 2. **各未処理 URL に対して**：
-   a. 次の `REPORT_NUM` を連番で計算（`reports/` を読み、最大番号 + 1）
+   a. `node reserve-eval-id.mjs --owner pipeline` で次の `REPORT_NUM` を予約する。`max + 1` を手動計算しない。
    b. **JD を抽出** Playwright（browser_navigate + browser_snapshot）→ WebFetch → WebSearch の順で
    c. URL にアクセスできない場合 → `- [!]` にマークし注記、次へ進む
    d. **完全な auto-pipeline を実行**：評価 A-F → Report .md → PDF（スコア >= 3.0 の場合）→ Tracker
@@ -50,9 +50,9 @@
 
 ## 自動採番
 
-1. `reports/` 内のすべてのファイルをリスト
-2. プレフィックスから番号を抽出（例：`142-medispend...` → 142）
-3. 新番号 = 見つかった最大値 + 1
+1. 各評価の前に `node reserve-eval-id.mjs --owner pipeline` を実行する
+2. 返された `report_num` を Report、PDF、TSV、pipeline マークに再利用する
+3. `max + 1` を手動で計算しない
 
 ## ソース同期
 

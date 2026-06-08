@@ -182,9 +182,8 @@ Career-ops — це одна слеш-команда з кількома реж�
 Вбудований термінальний дашборд дозволяє візуально переглядати поточний стан вашого конвеєра:
 
 ```bash
-cd dashboard
-go build -o career-dashboard .
-./career-dashboard --path ..
+npm run serve:dashboard   # launch the TUI
+npm run build:dashboard   # optional: build the standalone binary
 ```
 
 Функції: 6 вкладок фільтрації, 4 режими сортування, групований/плаский вигляд, lazy-load попереднього перегляду, inline зміна статусів.

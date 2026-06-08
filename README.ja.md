@@ -182,9 +182,8 @@ career-opsは複数のモードを持つ単一のスラッシュコマンドで�
 内蔵のターミナルダッシュボードで、パイプラインを視覚的に閲覧できます:
 
 ```bash
-cd dashboard
-go build -o career-dashboard .
-./career-dashboard --path ..
+npm run serve:dashboard   # launch the TUI
+npm run build:dashboard   # optional: build the standalone binary
 ```
 
 機能: 6つのフィルタータブ、4つのソートモード、グループ表示/フラット表示、遅延読み込みプレビュー、インラインステータス変更。

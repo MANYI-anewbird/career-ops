@@ -44,15 +44,29 @@ const SYSTEM_PATHS = [
   'modes/project.md',
   'modes/tracker.md',
   'modes/training.md',
+  'modes/followup.md',
+  'modes/interview-prep.md',
   'modes/latex.md',
+  'modes/patterns.md',
+  'modes/update.md',
   'modes/de/',
   'modes/fr/',
   'modes/ja/',
   'modes/pt/',
   'modes/ru/',
+  'modes/tr/',
+  'modes/ua/',
   'CLAUDE.md',
   'AGENTS.md',
   'GEMINI.md',
+  'README.cn.md',
+  'README.es.md',
+  'README.ja.md',
+  'README.ko-KR.md',
+  'README.pt-BR.md',
+  'README.ru.md',
+  'README.ua.md',
+  'README.zh-TW.md',
   'generate-pdf.mjs',
   'generate-latex.mjs',
   'merge-tracker.mjs',
@@ -78,18 +92,39 @@ const SYSTEM_PATHS = [
   'templates/',
   'fonts/',
   '.agents/',
+  '.claude-plugin/',
   '.claude/skills/',
   '.gemini/commands/',
+  '.opencode/commands/',
+  '.qwen/',
   'docs/',
+  'examples/',
   'writing-samples/README.md',
   'VERSION',
   'DATA_CONTRACT.md',
   'CONTRIBUTING.md',
+  'CHANGELOG.md',
+  'CODE_OF_CONDUCT.md',
+  'CONTRIBUTORS.md',
+  'GOVERNANCE.md',
+  'LEGAL_DISCLAIMER.md',
   'README.md',
+  'SECURITY.md',
+  'SUPPORT.md',
+  'TRADEMARK.md',
   'LICENSE',
   'CITATION.cff',
   '.github/',
   'package.json',
+  'package-lock.json',
+  'flake.nix',
+  'flake.lock',
+  'release-please-config.json',
+  '.release-please-manifest.json',
+  'renovate.json',
+  '.coderabbit.yaml',
+  '.env.example',
+  '.envrc',
 ];
 
 // User layer paths — NEVER touch these (safety check)
@@ -279,6 +314,13 @@ async function apply() {
     // 3. Checkout system files only
     console.log('Updating system files...');
     const updated = [];
+    const updatedSet = new Set();
+    const recordUpdated = (path) => {
+      if (!updatedSet.has(path)) {
+        updated.push(path);
+        updatedSet.add(path);
+      }
+    };
 
     // 3a. Bootstrap newly-introduced paths that the local update-system.mjs
     // doesn't yet know about. Without this, cross-version migrations where
@@ -287,12 +329,21 @@ async function apply() {
     // local v1.6.x SYSTEM_PATHS didn't include it, so `.agents/` was never
     // checked out while `.claude/skills/` was updated to symlink into it.
     // See: https://github.com/santifer/career-ops/issues/649
-    const BOOTSTRAP_PATHS = ['.agents/', 'providers/', 'liveness-browser.mjs'];
+    const BOOTSTRAP_PATHS = [
+      '.agents/',
+      '.claude-plugin/',
+      '.opencode/commands/',
+      '.qwen/',
+      'providers/',
+      'liveness-browser.mjs',
+      'modes/followup.md',
+      'modes/interview-prep.md',
+      'modes/update.md',
+    ];
     for (const path of BOOTSTRAP_PATHS) {
-      if (SYSTEM_PATHS.includes(path)) continue; // already in main loop
       try {
         git('checkout', 'FETCH_HEAD', '--', path);
-        updated.push(path);
+        recordUpdated(path);
       } catch {
         // Path may not exist in FETCH_HEAD yet
       }
@@ -301,7 +352,7 @@ async function apply() {
     for (const path of SYSTEM_PATHS) {
       try {
         git('checkout', 'FETCH_HEAD', '--', path);
-        updated.push(path);
+        recordUpdated(path);
       } catch {
         // File may not exist in remote (new additions), skip
       }

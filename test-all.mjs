@@ -190,6 +190,27 @@ for (const f of userFiles) {
   }
 }
 
+// Check batch runner safety/compatibility invariants.
+const batchRunnerSource = readFile('batch/batch-runner.sh');
+if (batchRunnerSource.includes('CAREER_OPS_AGENT') && batchRunnerSource.includes('codex exec')) {
+  pass('Batch runner supports Codex provider selection');
+} else {
+  fail('Batch runner missing CAREER_OPS_AGENT/Codex provider support');
+}
+
+if (!batchRunnerSource.includes('local -a claude_args=(-p --dangerously-skip-permissions)') &&
+    !batchRunnerSource.includes('local -a codex_args=(exec --dangerously-bypass-approvals-and-sandbox)')) {
+  pass('Batch runner does not enable unsafe bypass flags by default');
+} else {
+  fail('Batch runner enables unsafe bypass flags by default');
+}
+
+if (/below-min-score" "\$retries"[\s\S]{0,220}return 0/.test(batchRunnerSource)) {
+  pass('Batch min-score gate returns before completed state update');
+} else {
+  fail('Batch min-score gate can fall through to completed state update');
+}
+
 // ── 6. PERSONAL DATA LEAK CHECK ─────────────────────────────────
 
 console.log('\n6. Personal data leak check');

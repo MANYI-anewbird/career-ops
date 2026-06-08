@@ -64,7 +64,7 @@ export default {
       url: j.absolute_url,
       company: entry.name,
       location: j.location?.name || '',
-      posted_at: toEpochMs(j.updated_at || j.first_published),
+      posted_at: toEpochMs(j.updated_at) ?? toEpochMs(j.first_published),
     }));
   },
 };

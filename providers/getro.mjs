@@ -30,6 +30,8 @@
 // keep. `getro_max_pages` (default 40) is a hard safety cap. Jobs with no
 // created_at are kept (same "missing data = pass" rule as the location filter).
 
+import { toEpochMs } from './_http.mjs';
+
 const API_BASE = 'https://api.getro.com/api/v2/collections';
 const HITS_PER_PAGE = 20;          // API hard-caps page size at 20
 const DEFAULT_MAX_PAGES = 40;      // safety cap: 40 x 20 = 800 newest jobs/board
@@ -60,7 +62,7 @@ export default {
       ? entry.getro_max_pages : DEFAULT_MAX_PAGES;
     const maxAgeDays = Number.isFinite(entry.getro_max_age_days) && entry.getro_max_age_days >= 0
       ? entry.getro_max_age_days : DEFAULT_MAX_AGE_DAYS;
-    const cutoff = maxAgeDays > 0 ? Math.floor(Date.now() / 1000) - maxAgeDays * 86400 : 0;
+    const cutoffMs = maxAgeDays > 0 ? Date.now() - maxAgeDays * 86_400_000 : 0;
 
     const out = [];
     let total = Infinity;
@@ -81,8 +83,8 @@ export default {
         if (!url) continue;
         // Jobs are newest-first; a dated posting older than the cutoff (and
         // everything after it) is stale. Keep undated jobs (missing = pass).
-        const created = Number(j.created_at);
-        if (cutoff > 0 && Number.isFinite(created) && created > 0 && created < cutoff) {
+        const createdMs = toEpochMs(j.created_at);
+        if (cutoffMs > 0 && createdMs != null && createdMs < cutoffMs) {
           reachedOld = true;
           continue;
         }
@@ -95,7 +97,7 @@ export default {
           location: (Array.isArray(j.locations) && j.locations[0])
             || (Array.isArray(j.searchable_locations) && j.searchable_locations[0])
             || '',
-          posted_at: Number.isFinite(created) && created > 0 ? created * 1000 : null,
+          posted_at: createdMs,
         });
       }
       // Once we've crossed the age cutoff, all later pages are older still.

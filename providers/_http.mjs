@@ -67,7 +67,7 @@ export function toEpochMs(value) {
       return n < 1e12 ? n * 1000 : n;
     }
     const t = Date.parse(s);
-    return Number.isNaN(t) ? null : t;
+    return Number.isNaN(t) || t <= 0 ? null : t;
   }
   return null;
 }

@@ -132,8 +132,8 @@ export function compileKeyword(kw) {
 }
 
 export function buildTitleFilter(titleFilter) {
-  const positive = (titleFilter?.positive || []).map(k => k.toLowerCase()).map(compileKeyword);
-  const negative = (titleFilter?.negative || []).map(k => k.toLowerCase()).map(compileKeyword);
+  const positive = normalizeKeywordList(titleFilter?.positive).map(compileKeyword);
+  const negative = normalizeKeywordList(titleFilter?.negative).map(compileKeyword);
 
   return (title) => {
     const lower = (title || '').toLowerCase();

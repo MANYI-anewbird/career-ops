@@ -16,6 +16,8 @@
 //
 // Auto-detects from a careers_url containing `joinup.ch`.
 
+import { toEpochMs } from './_http.mjs';
+
 const BROWSE_URL = 'https://joinup.ch/browse/jobs';
 
 /** @type {Provider} */
@@ -47,6 +49,7 @@ export default {
         company: h.startup || entry.name || '',
         location: typeof h.location === 'string' ? h.location
           : (h.location?.name || h.location?.city || ''),
+        posted_at: toEpochMs(h.created),
       }));
   },
 };

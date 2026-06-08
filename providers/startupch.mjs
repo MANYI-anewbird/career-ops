@@ -40,7 +40,13 @@ async function fetchWithTimeout(url, headers, timeoutMs = 12000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { headers, redirect: 'follow', signal: controller.signal });
+    const res = await fetch(url, { headers, redirect: 'follow', signal: controller.signal });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      const snippet = body.replace(/\s+/g, ' ').trim().slice(0, 300);
+      throw new Error(snippet ? `HTTP ${res.status}: ${snippet}` : `HTTP ${res.status}`);
+    }
+    return res;
   } finally {
     clearTimeout(timer);
   }

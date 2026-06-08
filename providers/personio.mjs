@@ -13,7 +13,7 @@
 
 function resolveSlugHost(entry) {
   const url = entry.careers_url || entry.api || '';
-  const m = url.match(/https?:\/\/([a-z0-9-]+)\.jobs\.personio\.(com|de)/i);
+  const m = url.match(/^https?:\/\/([a-z0-9-]+)\.jobs\.personio\.(com|de)(?:[/:?#]|$)/i);
   if (!m) return null;
   return { slug: m[1], tld: m[2] };
 }

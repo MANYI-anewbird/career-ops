@@ -53,7 +53,7 @@ export default {
           url: j.jobUrl || '',
           company: entry.name,
           location: j.location || '',
-          posted_at: toEpochMs(j.publishedAt || j.updatedAt),
+          posted_at: toEpochMs(j.publishedAt) ?? toEpochMs(j.updatedAt),
         }));
       } catch (e) {
         lastErr = e;
